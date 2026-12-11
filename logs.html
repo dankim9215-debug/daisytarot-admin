@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Daisy Tarot 운영 기록</title>
+<style>
+  body { font: 14px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; margin: 0; background: #f6f4fa; color: #231c2e; }
+  header { background: #231c2e; color: #fff; padding: 14px 24px; display: flex; gap: 16px; align-items: center; }
+  header b { font-size: 16px; } header a { color: #cbbfe3; text-decoration: none; }
+  main { max-width: 980px; margin: 24px auto; padding: 0 20px; }
+  section { background: #fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px #0001; }
+  table { width: 100%; border-collapse: collapse; } td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid #eee9f3; vertical-align: top; }
+  th { color: #6e6480; font-weight: 600; font-size: 12px; } .muted { color: #8a8098; }
+  input { font: inherit; padding: 7px 9px; border: 1px solid #d8d0e6; border-radius: 8px; }
+  button { font: inherit; padding: 7px 14px; border: 0; border-radius: 8px; background: #231c2e; color: #fff; cursor: pointer; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #ece6fb; color: #4a2fd0; font-size: 12px; }
+  .tag.admin { background: #fde7e2; color: #a33a26; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<header><b>운영 기록</b><a href="./">‹ 관리 페이지</a></header>
+<main>
+  <section id="need" hidden>관리 페이지에서 먼저 로그인해 주세요. <a href="./">로그인하러 가기</a></section>
+  <section id="box" hidden>
+    <div class="row"><input id="q" placeholder="이메일로 찾기 (한 사람 또는 대상)"><button id="find">찾기</button>
+      <span class="muted">시각은 UTC (한국 시간 -9시간)</span></div>
+    <table id="list"></table>
+    <div class="row" style="margin-top:12px"><button id="more" hidden>더 보기</button><span id="err" class="muted"></span></div>
+  </section>
+</main>
+<script>
+if (top !== self) document.body.textContent = ""; // never inside another site's frame
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// filled in when published, like index.html; the session is the one index.html signed in with (this tab only)
+const URL = "https://mfthisltzenkqkglflzi.supabase.co", ANON = "sb_publishable_1dStNQLS7LbKAOrX9D8HZg_TAOAgmjB";
+const token = sessionStorage.getItem("t");
+const PLAN = { z: "딥 타로", y: "페어 타로", master: "마스터", partner: "파트너 추가" };
+const KIND = { z: "딥 타로", daily: "데일리+", y: "페어 타로", saju: "사주" };
+// [who did it, what]: admin = the admin page, op = an operator in the app
+const ACTION = {
+  operator_on: ["admin", "운영자로 지정"], operator_off: ["admin", "운영자 해제"],
+  plan_grant: ["admin", "구독 부여·변경"], plan_revoke: ["admin", "구독 해제"], wallet_set: ["admin", "지갑 수정"],
+  as_user_on: ["op", "일반 사용자로 보기 켬"], as_user_off: ["op", "일반 사용자로 보기 끔"],
+  use: ["op", "무료 사용"], item_free: ["op", "상점 아이템 무료로 받음"],
+  test_morning: ["op", "테스트: 아침 알림"], test_pair: ["op", "테스트: 페어 알림"], test_widget: ["op", "테스트: 위젯 새로고침"],
+};
+function detail(a, d) {
+  if (!d) return "";
+  if (a === "use") return KIND[d.kind] || d.kind;
+  if (a === "item_free") return d.id;
+  if (a === "plan_grant") return `${PLAN[d.plan] || d.plan} · ${d.until ? d.until + "까지" : "기한 없음"}${d.plan === "partner" ? " · " + d.qty + "명" : ""}`;
+  if (a === "plan_revoke") return PLAN[d.plan] || d.plan;
+  if (a === "wallet_set") return ["points", "tickets", "saju_tickets"].map((k, i) => `${["포인트", "딥 이용권", "사주 이용권"][i]} ${d.was?.[k]} → ${d.now?.[k]}`).join(" · ");
+  return JSON.stringify(d);
+}
+let last = null;
+async function load(more) {
+  $("err").textContent = "";
+  const r = await fetch(`${URL}/rest/v1/rpc/admin_log`, { method: "POST",
+    headers: { apikey: ANON, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ q: $("q").value.trim(), before: more ? last : null }) });
+  const rows = await r.json().catch(() => []);
+  if (!r.ok) { if (r.status === 401) { $("box").hidden = true; $("need").hidden = false; } else $("err").textContent = rows.message || r.status; return; }
+  const html = rows.map(x => { const [who, what] = ACTION[x.action] || ["", x.action];
+    return `<tr><td>${esc(String(x.at).replace("T", " "))}</td><td>${esc(x.actor)}</td><td><span class="tag ${who === "admin" ? "admin" : ""}">${esc(what)}</span></td>
+      <td>${x.target && x.target !== x.actor ? esc(x.target) : ""}</td><td>${esc(detail(x.action, x.detail))}</td></tr>`; }).join("");
+  if (!more) $("list").innerHTML = "<tr><th>시각</th><th>누가</th><th>무엇을</th><th>대상</th><th>내용</th></tr>" + (html || `<tr><td class="muted" colspan="5">기록 없음</td></tr>`);
+  else $("list").insertAdjacentHTML("beforeend", html);
+  if (rows.length) last = rows[rows.length - 1].id;
+  $("more").hidden = rows.length < 100;
+}
+if (!token) $("need").hidden = false;
+else { $("box").hidden = false; load(false); }
+$("find").onclick = () => load(false); $("q").onkeydown = e => { if (e.key === "Enter") load(false); };
+$("more").onclick = () => load(true);
+</script>
+</body>
+</html>

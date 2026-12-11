@@ -36,7 +36,7 @@
 </head>
 <body>
 <header><b>Daisy Tarot 관리</b><span>운영 DB에 바로 반영돼요</span>
-  <nav id="tabs" hidden><button data-tab="stats" class="on">요약</button><button data-tab="users">계정</button><button data-tab="config">앱 설정</button><button data-tab="support">문의</button><button id="logout">로그아웃</button></nav></header>
+  <nav id="tabs" hidden><button data-tab="stats" class="on">요약</button><button data-tab="users">계정</button><button data-tab="config">앱 설정</button><button data-tab="support">문의</button><a href="logs.html" style="color:#cbbfe3;padding:6px 10px;text-decoration:none">운영 기록 ↗</a><button id="logout">로그아웃</button></nav></header>
 <main>
   <section id="login" hidden><h2>관리자 로그인</h2>
     <form id="lf" class="row"><input id="em" type="email" autocomplete="username" placeholder="이메일" size="28" required>
@@ -178,6 +178,9 @@ async function open(uid) {
   $("detail").innerHTML = `<h2>${esc(d.email)} <span class="muted">${esc(d.nickname)}</span></h2>
     <div class="kv"><div>오늘 사용</div><div>${today}</div><div>사주 무료 사용</div><div>${esc((w.saju_free || []).join(", ") || "없음")}</div>
       <div>딥 체험 사용</div><div>${w.z_trial_used ? "예" : "아니요"}</div><div>페어 무료 사용</div><div>${esc(w.y_used ?? 0)}회</div></div>
+    <h2 style="margin-top:18px">운영자 <span class="muted">· 모두 무료(AI 하루 200회 한도), 앱 설정에 숨은 운영자 메뉴</span></h2>
+    <div class="row">${d.operator ? `<span class="tag">운영자</span> ${esc(d.operator.since)}부터${d.operator.as_user ? " · 지금 일반 사용자로 보는 중" : ""}
+      <button class="act warn" id="opoff">운영자 해제</button>` : `<span class="muted">아님</span> <button class="act" id="opon">운영자로 지정</button>`}</div>
     <h2 style="margin-top:18px">구독</h2><table>${plans}</table>
     <div class="row"><select id="np">${Object.entries(PLAN).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
       <input id="nu" type="date" title="비우면 기한 없음"><input id="nq" type="number" min="1" max="9" value="1" style="width:60px" title="파트너 추가 수">
@@ -200,6 +203,12 @@ async function open(uid) {
     if (!confirm(`${d.email}의 ${PLAN[p] || p} 구독을 해제할까요?`)) return;
     await api("plan", { uid, plan: p, action: "revoke" }); toast("해제했어요"); await open(uid); await find();
   }));
+  const op = $("opon") || $("opoff");
+  op.onclick = run(async () => {
+    const on = op.id === "opon";
+    if (!confirm(on ? `${d.email}을(를) 운영자로 지정할까요? 모든 기능이 무료가 돼요.` : `${d.email}의 운영자 권한을 해제할까요?`)) return;
+    await api("operator", { uid, on_: on }); toast(on ? "지정했어요" : "해제했어요"); await open(uid);
+  });
   $("grant").onclick = run(async () => {
     const p = $("np").value, until = $("nu").value;
     if (!confirm(`${d.email}에게 ${PLAN[p]}을(를) ${until ? until + "까지" : "기한 없이"} 줄까요?`)) return;
