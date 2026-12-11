@@ -56,7 +56,7 @@
   </div>
   <div id="config" hidden><section><h2>앱 설정</h2><table id="cfg"></table>
     <div class="row">강제 업데이트 최소 버전(versionCode) <input id="minv" type="number" min="1" style="width:100px"><button class="act warn" id="setv">바꾸기</button></div>
-    <p class="muted">이 숫자보다 낮은 앱은 업데이트 안내만 보여요. 올리기 전에 새 버전이 스토어에 나와 있는지 확인하세요.</p></section></div>
+    <p class="muted">앱 화면의 버전 이름(0.1.0 같은)이 아니라, 출시할 때마다 1씩 올리는 빌드 번호(versionCode)예요. 첫 출시가 1이에요.<br>이 숫자보다 낮은 앱은 업데이트 안내만 보여요. 올리기 전에 새 버전이 스토어에 나와 있는지 확인하세요.</p></section></div>
   <div id="support" hidden><section><h2>최근 문의 30건</h2><table id="sup"></table></section></div>
 </main>
 <div id="msg"></div>
@@ -228,7 +228,7 @@ async function loadSupport() {
 if (token()) { signedIn(true); run(loadStats)(); } else signedIn(false);
 </script>
 <!-- Publish (the anon key and URL from local.properties; the page works from any host, file:// too):
-  sed -e "s#https://mfthisltzenkqkglflzi.supabase.co#<supabase.url>#" -e "s#sb_publishable_1dStNQLS7LbKAOrX9D8HZg_TAOAgmjB#<supabase.anonKey>#" tools/admin/admin.html > <site clone>/admin.html
+  sed -e "s#https://mfthisltzenkqkglflzi.supabase.co#<supabase.url>#" -e "s#sb_publishable_1dStNQLS7LbKAOrX9D8HZg_TAOAgmjB#<supabase.anonKey>#" tools/admin/admin.html > <daisytarot-admin clone>/index.html  (served at https://admin.daisytarot.app)
   Who may sign in: an Auth user listed in public.admins (supabase/admin.sql). -->
 </body>
 </html>
