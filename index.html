@@ -203,7 +203,9 @@ async function open(uid) {
       ...(d.pairs || []).map(r => [r.at, "페어 · " + (KIND[r.status] || r.status), `${r.host_name ?? ""} ↔ ${r.guest_name ?? ""} ${r.topic ?? ""}`]),
     ].sort((a, b) => String(b[0]).localeCompare(String(a[0]))).map(r => `<tr><td>${esc(String(r[0]).replace("T", " "))}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")
       || `<tr><td class="muted">기록 없음</td></tr>`}</table>
-    <p class="muted">포인트가 들어오고 나간 내역은 따로 기록하지 않아요.</p>`;
+    <p class="muted">포인트가 들어오고 나간 내역은 따로 기록하지 않아요.</p>
+    <h2 style="margin-top:18px">계정 삭제 <span class="muted">· 앱의 회원 탈퇴와 같아요: 기록·지갑·구독이 모두 지워지고 되돌릴 수 없어요</span></h2>
+    <div class="row"><button class="act warn" id="deluser">이 계정 삭제</button></div>`;
   $("detail").querySelectorAll("[data-revoke]").forEach(b => b.onclick = run(async () => {
     const p = b.dataset.revoke;
     if (!confirm(`${d.email}의 ${PLAN[p] || p} 구독을 해제할까요?`)) return;
@@ -219,6 +221,14 @@ async function open(uid) {
     const p = $("np").value, until = $("nu").value;
     if (!confirm(`${d.email}에게 ${PLAN[p]}을(를) ${until ? until + "까지" : "기한 없이"} 줄까요?`)) return;
     await api("plan", { uid, plan: p, until: until || null, qty: Number($("nq").value) }); toast("반영했어요"); await open(uid); await find();
+  });
+  $("deluser").onclick = run(async () => {
+    // typing the email back is the confirmation; the server checks it too
+    const typed = prompt(`${d.email} 계정과 모든 데이터를 지워요. 되돌릴 수 없어요.\n확인하려면 이메일을 그대로 입력하세요.`);
+    if (typed === null) return;
+    if (typed.trim().toLowerCase() !== String(d.email).toLowerCase()) { toast("이메일이 달라서 지우지 않았어요"); return; }
+    await api("delete_user", { uid, email: typed.trim() }); toast("삭제했어요");
+    current = null; $("detail").hidden = true; await find();
   });
   $("savew").onclick = run(async () => {
     if (!confirm(`${d.email}의 지갑을 포인트 ${$("wp").value}, 딥 이용권 ${$("wt").value}, 사주 이용권 ${$("ws").value}로 바꿀까요?`)) return;
