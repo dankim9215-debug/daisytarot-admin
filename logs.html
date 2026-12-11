@@ -57,12 +57,15 @@ const ACTION = {
   plan_grant: ["admin", "구독 부여·변경"], plan_revoke: ["admin", "구독 해제"], wallet_set: ["admin", "지갑 수정"],
   as_user_on: ["op", "일반 사용자로 보기 켬"], as_user_off: ["op", "일반 사용자로 보기 끔"],
   use: ["op", "무료 사용"], item_free: ["op", "상점 아이템 무료로 받음"],
+  op_points: ["op", "포인트 보냄"], op_gift: ["op", "선물권 만듦"],
   test_morning: ["op", "테스트: 아침 알림"], test_pair: ["op", "테스트: 페어 알림"], test_widget: ["op", "테스트: 위젯 새로고침"],
 };
 function detail(a, d) {
   if (!d) return "";
   if (a === "use") return KIND[d.kind] || d.kind;
   if (a === "item_free") return d.id;
+  if (a === "op_points") return `${Number(d.amount).toLocaleString()}P`;
+  if (a === "op_gift") return `${d.kind === "saju" ? "사주방" : "딥 타로"} · ${d.code}`;
   if (a === "plan_grant") return `${PLAN[d.plan] || d.plan} · ${d.until ? d.until + "까지" : "기한 없음"}${d.plan === "partner" ? " · " + d.qty + "명" : ""}`;
   if (a === "plan_revoke") return PLAN[d.plan] || d.plan;
   if (a === "wallet_set") return ["points", "tickets", "saju_tickets"].map((k, i) => `${["포인트", "딥 이용권", "사주 이용권"][i]} ${d.was?.[k]} → ${d.now?.[k]}`).join(" · ");
