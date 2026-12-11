@@ -66,6 +66,12 @@
   </div>
   <div id="config" hidden><section><h2>앱 설정</h2><table id="cfg"></table>
     <div class="row">강제 업데이트 최소 버전(versionCode) <input id="minv" type="number" min="1" style="width:100px"><button class="act warn" id="setv">바꾸기</button></div>
+    <div class="row" style="margin-top:18px">풀이 AI <select id="aim">
+      <option value="anthropic|claude-haiku-5-5">Claude Haiku 5.5 (기본, 빠르고 저렴)</option><option value="anthropic|claude-sonnet-5-5">Claude Sonnet 5.5</option>
+      <option value="anthropic|claude-opus-5-5">Claude Opus 5.5 (가장 좋고 비쌈)</option><option value="openai|gpt-5.4-nano">OpenAI GPT-5.4 nano</option>
+      <option value="openai|gpt-5.4-mini">OpenAI GPT-5.4 mini</option><option value="openai|gpt-5.5">OpenAI GPT-5.5</option>
+      <option value="openai|gpt-4.1-mini">OpenAI GPT-4.1 mini</option></select><button class="act warn" id="setai">바꾸기</button></div>
+    <p class="muted">딥·페어·데일리+·사주·별자리 풀이에 쓰는 AI예요. 바꾸면 1분 안에 적용돼요. 그 AI 회사 계정에 크레딧이 있어야 해요.</p>
     <p class="muted">앱 화면의 버전 이름(0.1.0 같은)이 아니라, 출시할 때마다 1씩 올리는 빌드 번호(versionCode)예요. 첫 출시가 1이에요.<br>이 숫자보다 낮은 앱은 업데이트 안내만 보여요. 올리기 전에 새 버전이 스토어에 나와 있는지 확인하세요.</p></section></div>
   <div id="support" hidden><section><h2>최근 문의 30건</h2><table id="sup"></table></section></div>
 </main>
@@ -210,6 +216,8 @@ async function loadConfig() {
   const rows = await api("config");
   $("cfg").innerHTML = rows.map(r => `<tr><td>${esc(r.key)}</td><td>${esc(r.value)}</td></tr>`).join("");
   const v = rows.find(r => r.key === "min_version_code"); if (v) $("minv").value = $("cfg").dataset.v = v.value;
+  const get = k => rows.find(r => r.key === k)?.value;
+  $("aim").value = `${get("ai_provider") || "anthropic"}|${get("ai_model") || "claude-haiku-5-5"}`;
 }
 $("setv").onclick = run(async () => {
   if (!confirm(`최소 버전을 ${$("cfg").dataset.v} → ${$("minv").value}(으)로 바꿀까요? 그보다 낮은 앱은 업데이트해야만 쓸 수 있어요.`)) return;
@@ -256,6 +264,12 @@ async function loadStats() {
   $("s_more").innerHTML = `<div>횟수 차감</div><div>${counts(s.usage_today)}</div><div>음성 읽기</div><div>${esc(s.tts_today)}회</div>
     <div>페어 (7일)</div><div>${counts(s.pairs_7d)}</div><div>알림 받는 기기</div><div>${esc(s.push_tokens)}대</div>`;
 }
+
+$("setai").onclick = run(async () => {
+  const [ai_provider, ai_model] = $("aim").value.split("|");
+  if (!confirm(`풀이 AI를 ${$("aim").selectedOptions[0].textContent}(으)로 바꿀까요? 1분 안에 모든 풀이에 적용돼요.`)) return;
+  await api("config", { ai_provider, ai_model }); toast("바꿨어요"); await loadConfig();
+});
 
 async function loadSupport() {
   const rows = await api("support");
