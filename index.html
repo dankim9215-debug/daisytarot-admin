@@ -32,6 +32,16 @@
   .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; } .kv div:nth-child(odd) { color: #6e6480; }
   #msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #231c2e; color: #fff; padding: 10px 16px; border-radius: 10px; display: none; }
   #msg.err { background: #a33a26; } .muted { color: #8a8098; } pre { white-space: pre-wrap; margin: 0; font: inherit; }
+  /* phones: wide tables scroll sideways inside their card, rows wrap, controls are thumb-sized (44px) and 16px so iOS doesn't zoom */
+  @media (max-width: 720px) {
+    header { flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px; }
+    nav:not([hidden]) { display: flex; flex-wrap: nowrap; overflow-x: auto; width: 100%; } nav button, nav a { flex: none; min-height: 40px; display: inline-flex; align-items: center; }
+    main { margin: 12px auto; padding: 0 10px; } section { padding: 14px; }
+    table { display: block; overflow-x: auto; } td, th { white-space: nowrap; } td pre { white-space: pre-wrap; min-width: 220px; }
+    input, select, button { font-size: 16px; min-height: 44px; box-sizing: border-box; }
+    .row > input:not([type=number]):not([type=date]), .row > select { flex: 1 1 100%; min-width: 0; }
+    .kv { grid-template-columns: minmax(90px, 38%) 1fr; } .kv div { overflow-wrap: anywhere; }
+  }
 </style>
 </head>
 <body>

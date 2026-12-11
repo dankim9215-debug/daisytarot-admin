@@ -19,6 +19,16 @@
   .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #ece6fb; color: #4a2fd0; font-size: 12px; }
   .tag.admin { background: #fde7e2; color: #a33a26; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  /* phones: wide tables scroll sideways inside their card, rows wrap, controls are thumb-sized (44px) and 16px so iOS doesn't zoom */
+  @media (max-width: 720px) {
+    header { flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px; }
+    nav:not([hidden]) { display: flex; flex-wrap: nowrap; overflow-x: auto; width: 100%; } nav button, nav a { flex: none; min-height: 40px; display: inline-flex; align-items: center; }
+    main { margin: 12px auto; padding: 0 10px; } section { padding: 14px; }
+    table { display: block; overflow-x: auto; } td, th { white-space: nowrap; } td pre { white-space: pre-wrap; min-width: 220px; }
+    input, select, button { font-size: 16px; min-height: 44px; box-sizing: border-box; }
+    .row > input:not([type=number]):not([type=date]), .row > select { flex: 1 1 100%; min-width: 0; }
+    .kv { grid-template-columns: minmax(90px, 38%) 1fr; } .kv div { overflow-wrap: anywhere; }
+  }
 </style>
 </head>
 <body>
