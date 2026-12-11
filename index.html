@@ -22,6 +22,13 @@
   button.act.warn { background: #a33a26; } button.act:disabled { opacity: .4; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
   .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #ece6fb; color: #4a2fd0; font-size: 12px; margin-right: 4px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 720px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  .tile { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 3px #0001; }
+  .tile .label { color: #6e6480; font-size: 13px; } .tile .num { font-size: 32px; font-weight: 700; line-height: 1.2; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .tile .sub { color: #8a8098; font-size: 12px; }
+  .todo { list-style: none; margin: 0; padding: 0; } .todo li { padding: 8px 0; border-bottom: 1px solid #eee9f3; } .todo li:last-child { border: 0; }
+  .todo a { color: #4a2fd0; cursor: pointer; margin-left: 6px; } .ok { color: #2e7d4f; }
   .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; } .kv div:nth-child(odd) { color: #6e6480; }
   #msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #231c2e; color: #fff; padding: 10px 16px; border-radius: 10px; display: none; }
   #msg.err { background: #a33a26; } .muted { color: #8a8098; } pre { white-space: pre-wrap; margin: 0; font: inherit; }
@@ -41,12 +48,11 @@
     <form id="of" class="row"><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6자리 코드" size="10" required>
       <button class="act">확인</button></form></section>
   <div id="stats" hidden>
-    <section><h2>사용자 <span class="muted">· 오늘은 서버 기준(UTC), 한국 오전 9시에 바뀌어요</span></h2><div class="kv" id="s_users"></div></section>
-    <section><h2>오늘 사용</h2><div class="kv" id="s_use"></div></section>
-    <section><h2>구독</h2><div class="kv" id="s_plans"></div></section>
-    <section><h2>AI 풀이 상태</h2><div class="kv" id="s_ai"></div>
-      <p class="muted">딥 타로·사주가 실패하면 이용권을 돌려주고 DB에는 남지 않아요. 서버 오류는
-        <a href="https://supabase.com/dashboard/project/mfthisltzenkqkglflzi/functions" target="_blank" rel="noopener">Supabase 함수 로그</a>에서 보세요.</p></section>
+    <section><h2>확인할 일</h2><ul class="todo" id="s_todo"></ul></section>
+    <div class="tiles" id="s_tiles"></div>
+    <section><details><summary>자세히 보기</summary><div class="kv" id="s_more" style="margin-top:12px"></div>
+      <p class="muted">오늘은 서버 기준(UTC)이라 한국 오전 9시에 바뀌어요. 딥 타로·사주가 실패하면 이용권을 돌려주고 기록이 남지 않으니,
+        서버 오류는 <a href="https://supabase.com/dashboard/project/mfthisltzenkqkglflzi/functions" target="_blank" rel="noopener">Supabase 함수 로그</a>에서 보세요.</p></details></section>
   </div>
   <div id="users" hidden>
     <section><h2>계정 찾기</h2>
@@ -212,12 +218,25 @@ const kv = o => Object.entries(o).map(([k, v]) => `<div>${esc(k)}</div><div>${es
 const counts = o => Object.entries(o || {}).map(([k, n]) => `${esc(KIND[k] || PLAN[k] || k)} ${esc(n)}`).join(" · ") || "없음";
 async function loadStats() {
   const s = await api("stats");
-  $("s_users").innerHTML = kv({ "전체 가입": s.users, "오늘 가입": s.new_today, "7일 가입": s.new_7d, "24시간 활성": s.active_24h, "7일 활성": s.active_7d, "알림 받는 기기": s.push_tokens });
-  $("s_use").innerHTML = `<div>횟수 차감</div><div>${counts(s.usage_today)}</div><div>타로 풀이 생성</div><div>${counts(s.readings_today)}</div>
-    <div>사주 풀이 생성</div><div>${counts(s.saju_today)}</div><div>음성 읽기</div><div>${esc(s.tts_today)}회</div>`;
-  $("s_plans").innerHTML = `<div>유효 구독</div><div>${counts(s.plans)}</div><div>7일 안에 끝남</div><div>${esc(s.plans_ending_7d)}건</div>
-    <div>7일 문의</div><div>${esc(s.support_7d)}건</div>`;
-  $("s_ai").innerHTML = `<div>페어 (7일)</div><div>${counts(s.pairs_7d)}</div>`;
+  const sum = o => Object.values(o || {}).reduce((a, n) => a + Number(n), 0);
+  const pairs = s.pairs_7d || {}, broken = Number(pairs.failed || 0) + Number(pairs.stuck || 0);
+  // only what needs a person: an empty list says so in one line
+  const todo = [
+    broken && [`페어 풀이 실패·멈춤 ${broken}건 (7일)`, null],
+    s.support_7d && [`새 문의 ${s.support_7d}건 (7일)`, "support"],
+    s.plans_ending_7d && [`7일 안에 끝나는 구독 ${s.plans_ending_7d}건`, "users"],
+  ].filter(Boolean);
+  $("s_todo").innerHTML = todo.map(([t, tab]) => `<li>⚠ ${esc(t)}${tab ? `<a data-go="${tab}">보기 ›</a>` : ""}</li>`).join("")
+    || `<li class="ok">✓ 지금 확인할 일이 없어요</li>`;
+  $("s_todo").querySelectorAll("[data-go]").forEach(a => a.onclick = () => document.querySelector(`nav button[data-tab="${a.dataset.go}"]`).click());
+  const tile = (label, num, sub) => `<div class="tile"><div class="label">${esc(label)}</div><div class="num">${esc(num)}</div><div class="sub">${sub}</div></div>`;
+  $("s_tiles").innerHTML =
+    tile("오늘 가입", s.new_today, `전체 ${esc(s.users)}명 · 7일 ${esc(s.new_7d)}명`) +
+    tile("오늘 쓴 사람", s.active_24h, `최근 24시간 · 7일 ${esc(s.active_7d)}명`) +
+    tile("오늘 풀이", sum(s.readings_today) + sum(s.saju_today), `${counts(s.readings_today)}${s.saju_today ? " · " + counts(s.saju_today) : ""}`) +
+    tile("유효 구독", sum(s.plans), counts(s.plans));
+  $("s_more").innerHTML = `<div>횟수 차감</div><div>${counts(s.usage_today)}</div><div>음성 읽기</div><div>${esc(s.tts_today)}회</div>
+    <div>페어 (7일)</div><div>${counts(s.pairs_7d)}</div><div>알림 받는 기기</div><div>${esc(s.push_tokens)}대</div>`;
 }
 
 async function loadSupport() {
