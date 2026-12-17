@@ -68,7 +68,7 @@
 <body>
 <header><div class="brand"><b>Daisy Tarot</b><span>관리 · 운영 DB에 바로 반영돼요</span></div>
   <nav id="tabs" hidden><button data-tab="stats" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>요약</button><button data-tab="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>계정</button>
-    <button data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>앱 설정</button><button data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>상점</button><button data-tab="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>문의</button>
+    <button data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>앱 설정</button><button data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>상점</button><button data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg>이벤트 선물</button><button data-tab="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>문의</button>
     <a href="logs.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>운영 기록</a><button id="logout" class="end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>로그아웃</button></nav></header>
 <main>
   <div class="top" id="top" hidden><h1 id="pt">요약</h1></div>
@@ -114,6 +114,17 @@
   <div id="shop" hidden><section><h2>상점 물품 <span class="muted">· 포인트 가격과 앱 상점 노출</span></h2><table id="shopt"></table>
     <p class="muted">바꾸면 바로 서버 가격이 바뀌고, 앱은 상점을 다시 열 때 새 가격을 보여 줘요. 숨긴 물품은 상점에서 빠지고 살 수 없지만, 이미 산 사람은 계속 써요.
       각 탭의 기본 물품(무료)은 바꿀 수 없어요. 딥·사주 이용권(1000P)은 여기서 바꾸지 않아요.</p></section></div>
+  <div id="events" hidden><section><h2>이벤트 선물 <span class="muted">· 기간 안에 앱을 연 로그인 계정마다 한 번</span></h2><table id="evt"></table></section>
+    <section><h2>새 이벤트</h2>
+      <p><label>이름 (영문 소문자·숫자·-) <input id="ev_id" placeholder="xmas-2026" maxlength="40"></label></p>
+      <p><label>아이템 <select id="ev_item"><option value="">없음</option></select></label></p>
+      <p><label>포인트 <input id="ev_points" type="number" min="0" max="100000" step="10" value="0" style="width:90px"></label>
+        <label>딥 이용권 <input id="ev_tickets" type="number" min="0" max="100" value="0" style="width:70px"></label>
+        <label>사주 이용권 <input id="ev_saju" type="number" min="0" max="100" value="0" style="width:70px"></label></p>
+      <p><label>시작 <input id="ev_start" type="datetime-local"></label> <label>끝 <input id="ev_end" type="datetime-local"></label> <span class="muted">(한국 시간)</span></p>
+      <p><button class="act" id="ev_add">등록</button></p>
+      <p class="muted">등록하면 바로 운영 서버에 반영되고, 시작 시각부터 앱을 여는 로그인 계정에 들어가요(기간 중 가입한 계정도 받아요). 한 계정에 한 번만 가요.
+        누군가 받은 뒤에는 주는 내용을 바꿀 수 없고 끝 시각과 켜기/끄기만 바꿀 수 있어요. 새 덱처럼 앱에 아직 없는 아이템은 그 앱 버전이 나온 뒤에 시작하세요.</p></section></div>
   <div id="support" hidden><section><h2>최근 문의 30건</h2><table id="sup"></table></section></div>
 </main>
 <div id="msg"></div>
@@ -135,7 +146,7 @@ const token = () => sessionStorage.getItem("t");
 function signedIn(on) {
   if (!on) { sessionStorage.removeItem("t"); $("detail").hidden = true; $("detail").innerHTML = ""; }
   $("login").hidden = on; $("otp").hidden = true; $("tabs").hidden = !on; $("top").hidden = !on;
-  for (const t of ["stats", "users", "config", "shop", "support"]) $(t).hidden = !on || t !== (document.querySelector("nav button.on")?.dataset.tab || "stats");
+  for (const t of ["stats", "users", "config", "shop", "events", "support"]) $(t).hidden = !on || t !== (document.querySelector("nav button.on")?.dataset.tab || "stats");
 }
 $("lf").onsubmit = run(async e => {
   e.preventDefault();
@@ -195,10 +206,11 @@ async function api(name, body = {}) {
 document.querySelectorAll("nav button[data-tab]").forEach(b => b.onclick = run(async () => {
   document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.toggle("on", x === b));
   $("pt").textContent = b.textContent;
-  for (const t of ["stats", "users", "config", "shop", "support"]) $(t).hidden = t !== b.dataset.tab;
+  for (const t of ["stats", "users", "config", "shop", "events", "support"]) $(t).hidden = t !== b.dataset.tab;
   if (b.dataset.tab === "config") loadConfig();
   if (b.dataset.tab === "support") loadSupport();
   if (b.dataset.tab === "shop") loadShop();
+  if (b.dataset.tab === "events") loadEvents();
   if (b.dataset.tab === "stats") loadStats();
   if (b.dataset.tab === "users") find();
 }));
@@ -342,7 +354,7 @@ const SHOP_ITEMS = [
   ["사주방", { "s-basic": "산사", "s-snow": "눈 내린 산사", "s-maple": "단풍 산사", "h-saju": "기본 묵", "h-saju-seonbi": "선비 도포", "h-saju-monk": "스님 장삼" }],
   ["해답의 서재", { "b-basic": "둥근 서재", "b-snow": "눈 내리는 다락방", "b-garden": "달빛 온실 서재", "h-book": "부엉이 사서", "h-book-winter": "겨울 부엉이", "h-book-wizard": "마법사 부엉이", "b-spicy": "매운맛 해답의 책" }],
   ["별자리방", { "st-basic": "은하수", "st-aurora": "오로라", "st-dawn": "새벽 직전" }],
-  ["카드 덱", { "c-basic": "데이지 클래식", "c-noir": "흑금 덱", "c-cat": "고양이 타로 덱", "c-pungsok": "조선 풍속화 덱" }],
+  ["카드 덱", { "c-basic": "데이지 클래식", "c-noir": "흑금 덱", "c-cat": "고양이 타로 덱", "c-pungsok": "조선 풍속화 덱", "c-xmas": "2026 크리스마스 덱" }],
   ["위젯 (상점에서 빠짐)", { "w-basic": "투명", "w-glass": "유리", "w-dawn": "새벽" }],
 ];
 // admin.sql admin_shop_set refuses these too
@@ -372,6 +384,58 @@ async function loadShop() {
     await api("shop_set", { id, cost, visible }); toast("저장했어요"); await loadShop();
   }));
 }
+
+// datetime-local (Korea) <-> ISO
+const kst = v => new Date(v + ":00+09:00").toISOString();
+const kstText = iso => new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" });
+const itemName = id => SHOP_ITEMS.map(([, m]) => m[id]).find(Boolean) || id;
+function giftText(e) {
+  return [e.item && itemName(e.item), e.points && `${e.points}P`, e.tickets && `딥 이용권 ${e.tickets}`, e.saju_tickets && `사주 이용권 ${e.saju_tickets}`].filter(Boolean).join(" + ");
+}
+async function loadEvents() {
+  const rows = loadEvents.rows = await api("event_gifts"), now = Date.now();
+  if ($("ev_item").options.length === 1) $("ev_item").innerHTML += SHOP_ITEMS.map(([g, m]) => `<optgroup label="${esc(g)}">` +
+    Object.entries(m).filter(([id]) => !SHOP_FIXED.has(id)).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("") + "</optgroup>").join("");
+  $("evt").innerHTML = "<tr><th>이름</th><th>주는 것</th><th>기간</th><th>상태</th><th>받은 계정</th><th>끝 바꾸기</th><th></th></tr>" + rows.map(e => {
+    const live = e.active && Date.parse(e.starts_at) <= now && now < Date.parse(e.ends_at);
+    const state = !e.active ? "꺼짐" : now < Date.parse(e.starts_at) ? "예정" : live ? `<span class="tag">진행 중</span>` : "끝남";
+    return `<tr data-ev="${esc(e.id)}"><td>${esc(e.id)}</td><td>${esc(giftText(e))}</td><td>${esc(kstText(e.starts_at))} ~ ${esc(kstText(e.ends_at))}</td><td>${state}</td><td>${esc(e.claimed)}</td>
+      <td><input type="datetime-local" aria-label="${esc(e.id)} 끝 시각"> <button class="act" data-do="end">저장</button></td>
+      <td><button class="act" data-do="toggle">${e.active ? "끄기" : "켜기"}</button></td></tr>`;
+  }).join("");
+  const by = Object.fromEntries(rows.map(e => [e.id, e]));
+  const set = (e, ends_at, active) => api("event_gift_set", { id: e.id, ends_at, active, item: e.item, points: e.points, tickets: e.tickets, saju_tickets: e.saju_tickets, starts_at: e.starts_at });
+  $("evt").querySelectorAll("tr[data-ev]").forEach(tr => {
+    const e = by[tr.dataset.ev];
+    tr.querySelector("[data-do=toggle]").onclick = run(async () => {
+      if (!confirm(`${e.id}: ${e.active ? "끄면 아직 못 받은 계정은 받지 못해요" : "다시 켜요"}. 바로 운영 서버에 반영돼요.`)) return;
+      await set(e, e.ends_at, !e.active); toast("저장했어요"); await loadEvents();
+    });
+    tr.querySelector("[data-do=end]").onclick = run(async () => {
+      const v = tr.querySelector("input").value;
+      if (!v) { toast("끝 시각을 골라 주세요", true); return; }
+      if (Date.parse(kst(v)) <= Date.parse(e.starts_at)) { toast("끝 시각은 시작보다 뒤여야 해요", true); return; }
+      if (!confirm(`${e.id}: 끝 시각을 ${kstText(kst(v))}(으)로 바꿔요. 바로 운영 서버에 반영돼요.`)) return;
+      await set(e, kst(v), e.active); toast("저장했어요"); await loadEvents();
+    });
+  });
+}
+$("ev_add").onclick = run(async () => {
+  const id = $("ev_id").value.trim(), item = $("ev_item").value || null;
+  const points = Number($("ev_points").value), tickets = Number($("ev_tickets").value), saju_tickets = Number($("ev_saju").value);
+  const start = $("ev_start").value, end = $("ev_end").value;
+  if (!/^[a-z0-9-]{1,40}$/.test(id)) { toast("이름은 영문 소문자·숫자·- 로 40자까지예요", true); return; }
+  if ((loadEvents.rows || []).some(e => e.id === id)) { toast("같은 이름의 이벤트가 있어요. 다른 이름을 써 주세요", true); return; }
+  if (![points, tickets, saju_tickets].every(Number.isInteger) || points < 0 || points > 100000 || tickets < 0 || tickets > 100 || saju_tickets < 0 || saju_tickets > 100) { toast("포인트 0~100000, 이용권 0~100 정수로 넣어 주세요", true); return; }
+  if (!item && points + tickets + saju_tickets === 0) { toast("줄 것을 하나 이상 골라 주세요", true); return; }
+  if (!end) { toast("끝 시각을 골라 주세요", true); return; }
+  const starts_at = start ? kst(start) : new Date().toISOString(), ends_at = kst(end);
+  if (Date.parse(ends_at) <= Date.parse(starts_at)) { toast("끝 시각은 시작보다 뒤여야 해요", true); return; }
+  const e = { item, points, tickets, saju_tickets };
+  if (!confirm(`${id}: ${giftText(e)}\n${kstText(starts_at)} ~ ${kstText(ends_at)}\n기간 안에 앱을 연 로그인 계정마다 한 번 들어가요. 바로 운영 서버에 반영돼요.`)) return;
+  await api("event_gift_set", { id, ends_at, active: true, item, points, tickets, saju_tickets, starts_at });
+  toast("등록했어요"); $("ev_id").value = ""; await loadEvents();
+});
 
 async function loadSupport() {
   const rows = await api("support");
