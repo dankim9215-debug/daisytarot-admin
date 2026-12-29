@@ -316,7 +316,7 @@ const counts = o => Object.entries(o || {}).map(([k, n]) => `${esc(KIND[k] || PL
 const PRICE = { z: 1300, y: 3900, s: 1300, master: 7000, partner: 2000 };
 const won = n => Number(n).toLocaleString("ko-KR") + "원";
 const ROOM = { z: "딥 타로", y: "페어 타로", s: "사주방", b: "해답의 서재", c: "별자리방" };
-const AI = { z: "딥 타로", daily: "데일리+", y: "페어 타로", s: "사주", c: "별자리 (하루 1번 공통)", tts: "음성 읽기" };
+const AI = { z: "딥 타로", daily: "데일리+", y: "페어 타로", s: "사주", tts: "음성 읽기" };
 async function loadFunnel() {
   const rows = await api("funnel", { joined_from: $("ff1").value || null, joined_to: $("ff2").value || null, os: $("fo").value, lang: $("fl").value });
   let section = "";
